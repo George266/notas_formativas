@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>BI do Professor - Práticas Formativas</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f6f8;
+      color: #1f2933;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border-bottom: 3px solid #007367; /* verde Ciências Médicas */
+      padding-bottom: 10px;
+    }
+
+    header .titles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: #007367;
+      font-weight: 700;
+    }
+
+    header h2 {
+      font-size: 0.95rem;
+      color: #4a4a4a;
+      font-weight: 500;
+    }
+
+    header .logos {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .logo-placeholder {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      border: 1px solid #d0d7de;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      text-align: center;
+      color: #4a4a4a;
+      background: white;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e1e4e8;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: #102a43;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #4b5563;
+    }
+
+    .metric {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #007367;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: #006155;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 6px;
+      margin-top: 4px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .feedback-text {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #374151;
+      margin-top: 6px;
+    }
+
+    .feedback-label {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #6b7280;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      header .logos {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="titles">
+    <h1>BI do Professor – Práticas Formativas com IA</h1>
+    <h2>Ciências Médicas – FELUMA • Painel de acompanhamento dos estudantes</h2>
+  </div>
+  
+  <style>.logos {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.logo-img {
+  max-height: 70px;     /* todas ficam exatamente da mesma altura */
+  width: auto;          /* mantém proporção */
+  object-fit: contain;  /* garante que a logo não distorce */
+  padding: 4px;
+  background: white;    /* opcional — deixa como um card */
+  border-radius: 6px;
+  border: 1px solid #d0d7de;
+}
+</style>
+
+<div class="logos">
+  <img src="feluma.png" alt="Logo FELUMA" class="logo-img">
+  <img src="cmmg.png" alt="Logo Ciências Médicas" class="logo-img">
+</div>
+
+</header>
+
+<main>
+  <!-- Cards resumo por aluno -->
+  <section class="grid">
+    <div class="card">
+      <h3>Aluno 1 – Desempenho Moderado</h3>
+      <div class="metric">95</div>
+      <div class="metric-label">Média geral das 3 práticas</div>
+      <span class="tag">Matrícula 21101.XXXXX</span>
+      <p class="feedback-text" style="margin-top:10px;">
+        Bom desempenho global, com oscilação na segunda prática (queda para 85 pontos),
+        relacionada principalmente à pontualidade e a aspectos comportamentais.
+        Recupera o padrão esperado na terceira avaliação.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Aluno 2 – Desempenho Excelente</h3>
+      <div class="metric">99,2</div>
+      <div class="metric-label">Média geral das 3 práticas</div>
+      <span class="tag">Matrícula 22101.XXXXX</span>
+      <p class="feedback-text" style="margin-top:10px;">
+        Desempenho consistentemente excelente, com duas práticas nota 100 e
+        uma leve oscilação (97,5) na segunda prática, restrita ao critério
+        de vestuário/jaleco.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Insights rápidos para o professor</h3>
+      <p>
+        • Nenhum estudante em situação de risco.<br>
+        • 1 aluno com oscilação comportamental pontual (pontualidade e organização).<br>
+        • 1 aluno com padrão de referência para a turma, em todas as competências.<br>
+        • Foco pedagógico: trabalhar constância e organização com o aluno moderado,
+        e aprofundamento crítico com o aluno excelente.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tabelas resumidas -->
+  <section class="card">
+    <div class="section-title">Tabela comparativa de notas por prática</div>
+    <table>
+      <thead>
+      <tr>
+        <th>Matrícula</th>
+        <th>Prática 1</th>
+        <th>Prática 2</th>
+        <th>Prática 3</th>
+        <th>Média</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td>21101.XXXXX</td>
+        <td>100</td>
+        <td>85</td>
+        <td>100</td>
+        <td>95,0</td>
+      </tr>
+      <tr>
+        <td>22101.XXXXX</td>
+        <td>100</td>
+        <td>97,5</td>
+        <td>100</td>
+        <td>99,2</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Gráfico de linhas - evolução das notas -->
+  <section class="card">
+    <div class="section-title">Evolução da nota total por prática</div>
+    <div class="chart-container">
+      <canvas id="lineChart"></canvas>
+    </div>
+  </section>
+
+  <!-- Radar aluno moderado + barras aluno excelente -->
+  <section class="grid">
+    <div class="card">
+      <div class="section-title">Aluno 1 – Radar de competências</div>
+      <p style="font-size:0.8rem;color:#6b7280;">
+        Foco nas três práticas, destacando a queda pontual na segunda avaliação
+        (pontualidade, vestuário, participação e habilidades práticas).
+      </p>
+      <div class="chart-container">
+        <canvas id="radarModerado"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Aluno 2 – Competências nas três práticas</div>
+      <p style="font-size:0.8rem;color:#6b7280;">
+        Todas as competências se mantêm em nível máximo, com discreta variação
+        apenas em vestuário/jaleco na segunda prática.
+      </p>
+      <div class="chart-container">
+        <canvas id="barExcelente"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feedbacks textuais para uso do professor -->
+  <section class="card">
+    <div class="section-title">Modelos de feedback gerados para cada aluno</div>
+
+    <div class="feedback-label">Aluno 1 – Desempenho moderado (21101.XXXXX)</div>
+    <p class="feedback-text">
+      O aluno apresentou média geral de 95 pontos, demonstrando bom domínio das
+      atividades práticas e postura adequada na maior parte do tempo. Observa-se,
+      entretanto, uma queda pontual de desempenho na segunda avaliação, destacando-se
+      principalmente a redução na pontualidade, que repercutiu em outros critérios
+      comportamentais e operacionais. Essa oscilação sugere um momento de desorganização
+      específica naquela prática.
+      <br><br>
+      A recuperação completa na prática seguinte indica capacidade de autocorreção
+      e potencial para manter um nível elevado de desempenho. Recomenda-se investir
+      em estratégias de planejamento, organização prévia e constância na rotina,
+      para minimizar variações semelhantes e consolidar o padrão de qualidade que o
+      estudante já demonstrou ser capaz de alcançar.
+    </p>
+
+    <div class="feedback-label">Aluno 2 – Desempenho excelente (22101.XXXXX)</div>
+    <p class="feedback-text">
+      O aluno apresenta desempenho consistentemente excelente nas três práticas,
+      demonstrando domínio técnico, postura ética exemplar, comunicação madura e
+      alto nível de integração entre teoria e prática. A única variação observada
+      ocorre na segunda prática, no critério de adequação do vestuário e uso de
+      jaleco (nota 7,5), configurando um episódio isolado e sem impacto no
+      desempenho global.
+      <br><br>
+      Em todas as demais competências, o estudante mantém nível máximo, revelando
+      solidez em habilidade prática, responsabilidade, relacionamento interpessoal
+      e pensamento crítico. A autocrítica elevada (autoavaliação constante em 5)
+      sugere perfil exigente consigo mesmo, algo comum em estudantes de alta
+      performance. O feedback reforça a excelência alcançada e incentiva a manter
+      o padrão elevado, utilizando a autocrítica de forma construtiva.
+    </p>
+  </section>
+</main>
+
+<script>
+  // ---------- Dados base ----------
+  const labelsPraticas = ["Prática 1", "Prática 2", "Prática 3"];
+
+  // Aluno 1 (moderado) - notas totais
+  const notasModerado = [100, 85, 100];
+
+  // Aluno 2 (excelente) - notas totais
+  const notasExcelente = [100, 97.5, 100];
+
+  // Competências (sem autoavaliação)
+  const competencias = [
+    "Atitude",
+    "Vestuário",
+    "Hab. práticas",
+    "Participação",
+    "Comunicação",
+    "Pontualidade",
+    "Ética",
+    "Teoria-prát.",
+    "Pens. crítico",
+    "Responsab."
+  ];
+
+  // Aluno 1 – competências por prática
+  const compModeradoP1 = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+  const compModeradoP2 = [10, 7.5, 7.5, 7.5, 10, 5, 10, 10, 10, 7.5];
+  const compModeradoP3 = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+
+  // Aluno 2 – competências por prática
+  const compExcelenteP1 = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+  const compExcelenteP2 = [10, 7.5, 10, 10, 10, 10, 10, 10, 10, 10];
+  const compExcelenteP3 = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
+
+  // ---------- Gráfico de linhas - evolução das notas ----------
+  const ctxLine = document.getElementById("lineChart");
+  new Chart(ctxLine, {
+    type: "line",
+    data: {
+      labels: labelsPraticas,
+      datasets: [
+        {
+          label: "Aluno 1 (21101.XXXXX)",
+          data: notasModerado,
+          borderColor: "#007367",
+          backgroundColor: "rgba(0, 115, 103, 0.1)",
+          tension: 0.25,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 5
+        },
+        {
+          label: "Aluno 2 (22101.XXXXX)",
+          data: notasExcelente,
+          borderColor: "#1f77b4",
+          backgroundColor: "rgba(31, 119, 180, 0.1)",
+          tension: 0.25,
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: false,
+          min: 80,
+          max: 102,
+          ticks: {
+            stepSize: 5
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          position: "bottom"
+        }
+      }
+    }
+  });
+
+  // ---------- Radar - aluno moderado ----------
+  const ctxRadar = document.getElementById("radarModerado");
+  new Chart(ctxRadar, {
+    type: "radar",
+    data: {
+      labels: competencias,
+      datasets: [
+        {
+          label: "Prática 1",
+          data: compModeradoP1,
+          borderColor: "#A7C7E7",
+          backgroundColor: "rgba(167, 199, 231, 0.2)"
+        },
+        {
+          label: "Prática 2",
+          data: compModeradoP2,
+          borderColor: "#1f77b4",
+          backgroundColor: "rgba(31, 119, 180, 0.2)"
+        },
+        {
+          label: "Prática 3",
+          data: compModeradoP3,
+          borderColor: "#0B3C5D",
+          backgroundColor: "rgba(11, 60, 93, 0.2)"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0,
+          max: 10,
+          ticks: {
+            stepSize: 2
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          position: "bottom"
+        }
+      }
+    }
+  });
+
+  // ---------- Barras - aluno excelente ----------
+  const ctxBar = document.getElementById("barExcelente");
+  new Chart(ctxBar, {
+    type: "bar",
+    data: {
+      labels: competencias,
+      datasets: [
+        {
+          label: "Prática 1",
+          data: compExcelenteP1,
+          backgroundColor: "#A7C7E7"
+        },
+        {
+          label: "Prática 2",
+          data: compExcelenteP2,
+          backgroundColor: "#1f77b4"
+        },
+        {
+          label: "Prática 3",
+          data: compExcelenteP3,
+          backgroundColor: "#0B3C5D"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          min: 0,
+          max: 10,
+          ticks: {
+            stepSize: 2
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          position: "top",
+          labels: {
+            boxWidth: 12
+          }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
